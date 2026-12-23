@@ -41,3 +41,10 @@ When a line is genuinely untestable (e.g., the `if __name__ == "__main__":`
 guard, or a branch that requires a live network/transport), mark it with
 `# pragma: no cover` and explain why in the commit message. Do not weaken
 `--cov-fail-under` to bypass the rule.
+
+## Agent skills
+
+### Docs
+
+Code is the source of truth; docs hold only what it can't say, in the core docs. Put a new fact in
+a name, type, test, or comment before a core doc, and never in a new file. See `docs/agents/docs.md`.
