@@ -63,7 +63,8 @@ def parse_note(content: str, path: str = "") -> ParsedNote:
 
     # Extract wiki-links, keeping only the target (left of pipe)
     raw_links = _WIKILINK_RE.findall(body)
-    wiki_links = [link.split("|")[0].strip() for link in raw_links]
+    # Obsidian requires the pipe to be escaped (\|) inside markdown tables
+    wiki_links = [link.split("|")[0].removesuffix("\\").strip() for link in raw_links]
 
     return ParsedNote(
         path=path,

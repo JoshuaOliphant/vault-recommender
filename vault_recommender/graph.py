@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
+from pathlib import PurePosixPath
 
 
 @dataclass
@@ -57,8 +58,35 @@ class LinkGraph:
         return b in self.outgoing.get(a, set()) or a in self.outgoing.get(b, set())
 
 
+def _resolve_link(link: str, source: str, paths_by_name: dict[str, list[str]]) -> str:
+    """Return the path of the note a wiki-link points to, without its extension.
+
+    A link names a note by any trailing part of its path, in any case. When several
+    notes match, the order is: exact path, same folder as the source, fewest
+    folders, alphabetical. A link that matches no note is returned as written.
+    """
+    target = link.split("#")[0].strip().removesuffix(".md")
+    ending = f"/{target}".casefold()
+    matches = [
+        path
+        for path in paths_by_name.get(PurePosixPath(target).name.casefold(), [])
+        if f"/{path}".casefold().endswith(ending)
+    ]
+    source_folder = PurePosixPath(source).parent
+    return min(
+        matches,
+        key=lambda path: (
+            path.casefold() != target.casefold(),
+            PurePosixPath(path).parent != source_folder,
+            path.count("/"),
+            path,
+        ),
+        default=target,
+    )
+
+
 def build_graph(parsed_notes: list) -> LinkGraph:
-    """Build a link graph from parsed notes.
+    """Build a link graph from parsed notes, resolving each link to a note path.
 
     Args:
         parsed_notes: List of ParsedNote objects from the parser.
@@ -66,7 +94,15 @@ def build_graph(parsed_notes: list) -> LinkGraph:
     Returns:
         LinkGraph with bidirectional link relationships.
     """
+    paths_by_name: dict[str, list[str]] = defaultdict(list)
+    for note in parsed_notes:
+        path = note.path.removesuffix(".md")
+        paths_by_name[PurePosixPath(path).name.casefold()].append(path)
+
     graph = LinkGraph()
     for note in parsed_notes:
-        graph.add_note(note.path, note.wiki_links)
+        targets = [
+            _resolve_link(link, note.path, paths_by_name) for link in note.wiki_links
+        ]
+        graph.add_note(note.path, [target for target in targets if target])
     return graph
