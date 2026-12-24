@@ -123,7 +123,7 @@ Add to your `.mcp.json`:
 }
 ```
 
-The server reads its index from `.vault-recommender-index` inside the checkout and won't start without one. Build it from there (`index` writes to the current directory by default), or point `--index-dir` at it:
+The server reads its index from `.vault-recommender-index` inside the checkout and won't start without one. Build it from there (`index` writes to the current directory by default), or pass `--index-dir /path/to/vault-recommender/.vault-recommender-index` before `index` to build it from anywhere:
 
 ```bash
 cd /path/to/vault-recommender
