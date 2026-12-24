@@ -57,7 +57,7 @@ class TestLinkGraph:
 
 
 class TestLinkResolution:
-    """Links resolve to notes the way Obsidian resolves them."""
+    """Links resolve to the note they name, wherever it is in the vault."""
 
     def _linked_from(self, source: str, link: str, *others: str) -> set[str]:
         """Return which of the other notes the source note ends up linked to."""
@@ -90,12 +90,13 @@ class TestLinkResolution:
     @pytest.mark.parametrize(
         ("others", "expected"),
         [
+            (("B.md", "b.md"), "b.md"),
             (("b.md", "areas/b.md"), "b.md"),
-            (("x/b.md", "areas/b.md"), "areas/b.md"),
+            (("a/b.md", "areas/b.md"), "areas/b.md"),
             (("x/y/b.md", "z/b.md"), "z/b.md"),
             (("y/b.md", "x/b.md"), "x/b.md"),
         ],
-        ids=["exact-path", "same-folder", "shallowest", "alphabetical"],
+        ids=["exact-case", "exact-path", "same-folder", "shallowest", "alphabetical"],
     )
     def test_shared_filename_resolves_to_one_note(self, others, expected):
         assert self._linked_from("areas/a.md", "b", *others) == {expected}

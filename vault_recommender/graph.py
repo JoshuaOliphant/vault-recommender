@@ -76,7 +76,7 @@ def _resolve_link(link: str, source: str, paths_by_name: dict[str, list[str]]) -
     return min(
         matches,
         key=lambda path: (
-            path.casefold() != target.casefold(),
+            path != target,
             PurePosixPath(path).parent != source_folder,
             path.count("/"),
             path,
