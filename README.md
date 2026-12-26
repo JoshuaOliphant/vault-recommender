@@ -24,9 +24,9 @@ Your vault (markdown files)
 ```
 
 **Three scoring signals:**
-- **Semantic similarity** — cosine distance between note embeddings. Catches meaning, not just keywords.
-- **Link graph boost** — notes connected through wiki-links get a bump. 2-hop neighbors (connected through a shared link) surface "bridge" connections.
-- **Staleness boost** — notes untouched for 30+ days get a small boost. Surfaces forgotten-but-relevant knowledge.
+- **Semantic similarity** — cosine similarity between note embeddings. Catches meaning, not just keywords.
+- **Link graph boost** — when you query by note, notes connected to it through wiki-links get a bump. 2-hop neighbors (connected through a shared link) surface "bridge" connections.
+- **Staleness boost** — notes untouched for more than 30 days get a small boost. Surfaces forgotten-but-relevant knowledge.
 
 ## Installation
 
@@ -64,7 +64,7 @@ vault-recommender --vault /path/to/vault recommend --topic "python testing" --re
 vault-recommender --vault /path/to/vault recommend --topic "python testing" --json
 ```
 
-The `--rebuild` flag checks whether any vault file is newer than the index. If so, it rebuilds automatically before querying. If the index is fresh, it skips silently.
+The `--rebuild` flag checks whether any markdown file in the vault is newer than the index. If so, it rebuilds automatically before querying.
 
 ### HTTP Server (for hooks and fast queries)
 
@@ -123,6 +123,13 @@ Add to your `.mcp.json`:
 }
 ```
 
+The server reads its index from `.vault-recommender-index` inside the checkout and won't start without one. Build it from there (`index` writes to the current directory by default), or pass `--index-dir /path/to/vault-recommender/.vault-recommender-index` before `index` to build it from anywhere:
+
+```bash
+cd /path/to/vault-recommender
+uv run vault-recommender --vault /path/to/your/vault index
+```
+
 This exposes four tools:
 - `recommend_by_topic` — open-ended semantic search
 - `recommend_by_note` — "notes like this one"
@@ -155,7 +162,7 @@ for r in results:
 
 - ~1,500 notes indexed in ~5 seconds (M-series Mac)
 - Queries return in <1 second (after model warm-up)
-- Index persists as numpy + JSON (~2MB for 1,500 notes)
+- Index persists as numpy + JSON (~3MB for 1,500 notes)
 - Model: `all-MiniLM-L6-v2` (~80MB, runs on CPU)
 - `--help` responds instantly (heavy imports deferred until needed)
 
