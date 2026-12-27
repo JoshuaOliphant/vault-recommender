@@ -162,7 +162,6 @@ class VaultRecommender:
             score = float(similarities[i])
             reason_parts = [f"semantic similarity: {score:.3f}"]
 
-            # Boost notes that are graph-adjacent but not directly linked
             entry_normalized = entry.path.removesuffix(".md")
             if entry_normalized in neighbors:
                 hop_distance = neighbors[entry_normalized]
