@@ -85,13 +85,30 @@ class TestParseVault:
         assert paths == ["a.md", "b.md"]
 
     def test_skips_default_exclude_patterns(self, tmp_path):
-        (tmp_path / ".git").mkdir()
-        (tmp_path / ".git" / "x.md").write_text("# x")
-        (tmp_path / ".obsidian").mkdir()
-        (tmp_path / ".obsidian" / "y.md").write_text("# y")
+        for folder in ("node_modules", "areas/__pycache__"):
+            (tmp_path / folder).mkdir(parents=True)
+            (tmp_path / folder / "x.md").write_text("# x")
         (tmp_path / "real.md").write_text("# real")
 
         notes = parse_vault(tmp_path)
+        assert [n.path for n in notes] == ["real.md"]
+
+    def test_skips_hidden_files_and_folders_at_any_depth(self, tmp_path):
+        for folder in (".delta/worktrees/copy", "areas/.trash"):
+            (tmp_path / folder).mkdir(parents=True)
+            (tmp_path / folder / "copy.md").write_text("# copy")
+        (tmp_path / "areas" / ".draft.md").write_text("# draft")
+        (tmp_path / "areas" / "real.md").write_text("# real")
+
+        notes = parse_vault(tmp_path)
+        assert [n.path for n in notes] == ["areas/real.md"]
+
+    def test_parses_vault_stored_inside_a_hidden_folder(self, tmp_path):
+        vault = tmp_path / ".claude" / "vault"
+        vault.mkdir(parents=True)
+        (vault / "real.md").write_text("# real")
+
+        notes = parse_vault(vault)
         assert [n.path for n in notes] == ["real.md"]
 
     def test_custom_exclude_patterns(self, tmp_path):

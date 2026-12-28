@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -74,34 +75,39 @@ def parse_note(content: str, path: str = "") -> ParsedNote:
     )
 
 
-def parse_vault(
-    vault_path: Path, exclude_patterns: list[str] | None = None
-) -> list[ParsedNote]:
-    """Parse all markdown files in a vault directory.
+DEFAULT_EXCLUDES = ("node_modules", "__pycache__")
+
+
+def find_notes(
+    vault_path: Path, exclude_patterns: Iterable[str] = DEFAULT_EXCLUDES
+) -> Iterator[Path]:
+    """Yield the markdown files that count as notes, skipping anything hidden.
 
     Args:
         vault_path: Root directory of the Obsidian vault.
-        exclude_patterns: Glob patterns to skip (e.g., ['.git', 'node_modules']).
+        exclude_patterns: Names of further folders to skip.
+    """
+    excluded = set(exclude_patterns)
+    for md_file in vault_path.rglob("*.md"):
+        parts = md_file.relative_to(vault_path).parts
+        if not any(part.startswith(".") or part in excluded for part in parts):
+            yield md_file
+
+
+def parse_vault(
+    vault_path: Path, exclude_patterns: Iterable[str] = DEFAULT_EXCLUDES
+) -> list[ParsedNote]:
+    """Parse all notes in a vault directory.
+
+    Args:
+        vault_path: Root directory of the Obsidian vault.
+        exclude_patterns: Names of folders to skip, besides hidden ones.
 
     Returns:
-        List of ParsedNote objects for all .md files.
+        List of ParsedNote objects, ordered by path.
     """
-    if exclude_patterns is None:
-        exclude_patterns = [
-            ".git",
-            ".obsidian",
-            ".claude",
-            "node_modules",
-            ".venv",
-            "__pycache__",
-        ]
-
     notes = []
-    for md_file in sorted(vault_path.rglob("*.md")):
-        # Skip excluded directories
-        if any(part in md_file.parts for part in exclude_patterns):
-            continue
-
+    for md_file in sorted(find_notes(vault_path, exclude_patterns)):
         try:
             content = md_file.read_text(encoding="utf-8")
         except (UnicodeDecodeError, PermissionError):

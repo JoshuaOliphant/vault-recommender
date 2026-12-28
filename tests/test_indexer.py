@@ -184,6 +184,13 @@ class TestIsStale:
         os.utime(f, (old, old))
         assert VaultIndex.is_stale(index_dir, tmp_path) is False
 
+    def test_newer_file_in_skipped_folder_is_not_stale(self, tmp_path):
+        index_dir = tmp_path / "idx"
+        self._stamp_index(index_dir, when=datetime.now(UTC) - timedelta(days=1))
+        (tmp_path / ".delta").mkdir()
+        (tmp_path / ".delta" / "copy.md").write_text("# Copy")
+        assert VaultIndex.is_stale(index_dir, tmp_path) is False
+
 
 class TestPrepareText:
     def test_includes_topic_for_nested_path(self):

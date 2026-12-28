@@ -64,7 +64,7 @@ vault-recommender --vault /path/to/vault recommend --topic "python testing" --re
 vault-recommender --vault /path/to/vault recommend --topic "python testing" --json
 ```
 
-The `--rebuild` flag checks whether any markdown file in the vault is newer than the index. If so, it rebuilds automatically before querying.
+The `--rebuild` flag checks whether any note is newer than the index. If so, it rebuilds automatically before querying. Hidden files and folders, `node_modules` and `__pycache__` are never indexed.
 
 ### HTTP Server (for hooks and fast queries)
 
