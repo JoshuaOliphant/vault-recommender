@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
+from vault_recommender.parser import find_notes
+
 
 @dataclass
 class NoteEntry:
@@ -80,13 +82,13 @@ class VaultIndex:
 
     @classmethod
     def is_stale(cls, index_dir: Path, vault_path: Path) -> bool:
-        """Check if the index is older than the newest .md file in the vault.
+        """Check if the index is older than the newest note in the vault.
 
         Returns True (stale) when:
         - The index directory or metadata.json doesn't exist
         - The metadata is corrupted or has no built_at timestamp
         - The vault path doesn't exist
-        - Any .md file in the vault is newer than built_at
+        - Any note in the vault is newer than built_at
         """
         meta_path = index_dir / "metadata.json"
         if not meta_path.exists():
@@ -123,7 +125,7 @@ class VaultIndex:
 
         # Walk vault for the most recently modified .md file
         max_mtime: float = 0.0
-        for md_file in vault_path.rglob("*.md"):
+        for md_file in find_notes(vault_path):
             mtime = md_file.stat().st_mtime
             max_mtime = max(max_mtime, mtime)
 
