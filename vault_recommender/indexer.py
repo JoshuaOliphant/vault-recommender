@@ -123,14 +123,13 @@ class VaultIndex:
             )
             return True
 
-        # Walk vault for the most recently modified .md file
         max_mtime: float = 0.0
         for md_file in find_notes(vault_path):
             mtime = md_file.stat().st_mtime
             max_mtime = max(max_mtime, mtime)
 
         if max_mtime == 0.0:
-            return False  # No .md files in vault — nothing to index
+            return False
 
         newest_file_time = datetime.fromtimestamp(max_mtime, tz=UTC)
         return newest_file_time > built_at
